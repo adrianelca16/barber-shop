@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BARBER
+  CLIENT
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING_VERIFICATION
+  PAID
+  REJECTED
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+model ShopSettings {
+  id                  Int      @id @default(1)
+  shopName            String   @default("Barber Studio")
+  tagline             String   @default("Cortes de precisión & estilo clásico")
+  address             String   @default("Av. Principal, Centro Comercial Plaza, Local 4")
+  whatsappNumber      String   @default("584121234567")
+  currencySymbol      String   @default("$")
+  showBsCurrency      Boolean  @default(true)
+  bcvRate             Float    @default(65.0)
+  bcvRateUpdatedAt    DateTime @default(now())
+  bcvAutoSync         Boolean  @default(true)
+  bcvLastError        String?
+  timeFormat          String   @default("12h")
+  lockDurationMinutes Int      @default(5)
+  cancelMinHours      Int      @default(2)
+  updatedAt           DateTime @updatedAt
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  passwordHash String
+  role         Role          @default(CLIENT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  barber       Barber?
+  appointments Appointment[]
+  memberships  ClientMembership[]
+}
+
+model Barber {
+  id                    String               @id @default(cuid())
+  userId                String               @unique
+  user                  User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName           String
+  nickname              String?
+  bio                   String               @default("")
+  specialty             String               @default("Cortes clásicos y degradados")
+  yearsExperience       Int                  @default(3)
+  avatarUrl             String               @default("")
+  instagram             String?
+  whatsapp              String?
+  paymentQrUrl          String?
+  paymentInstructions   String?
+  averageServiceMinutes Int                  @default(35)
+  bufferMinutes         Int                  @default(5)
+  useFixedDuration      Boolean              @default(false)
+  isActive              Boolean              @default(true)
+  sortOrder             Int                  @default(0)
+  galleryImages         BarberGalleryImage[]
+  schedules             BarberSchedule[]
+  timeOffs              BarberTimeOff[]
+  appointments          Appointment[]
+  slotLocks             SlotLock[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+}
+
+model BarberGalleryImage {
+  id        String   @id @default(cuid())
+  barberId  String
+  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  imageUrl  String
+  caption   String?
+  createdAt DateTime @default(now())
+}
+
+model BarberSchedule {
+  id         String  @id @default(cuid())
+  barberId   String
+  barber     Barber  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int
+  isWorking  Boolean @default(true)
+  startTime  String  @default("09:00")
+  endTime    String  @default("18:00")
+  breakStart String?
+  breakEnd   String?
+
+  @@unique([barberId, dayOfWeek])
+}
+
+model BarberTimeOff {
+  id        String   @id @default(cuid())
+  barberId  String
+  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  date      String
+  startTime String
+  endTime   String
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([barberId, date])
+}
+
+model Service {
+  id              String        @id @default(cuid())
+  name            String
+  description     String        @default("")
+  durationMinutes Int           @default(30)
+  priceUsd        Float
+  isActive        Boolean       @default(true)
+  sortOrder       Int           @default(0)
+  appointments    Appointment[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model SlotLock {
+  id        String   @id @default(cuid())
+  barberId  String
+  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  date      String
+  startTime String
+  endTime   String
+  sessionId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([barberId, date])
+  @@index([expiresAt])
+}
+
+model Appointment {
+  id               String            @id @default(cuid())
+  code             String            @unique
+  barberId         String
+  barber           Barber            @relation(fields: [barberId], references: [id])
+  serviceId        String
+  service          Service           @relation(fields: [serviceId], references: [id])
+  clientId         String?
+  client           User?             @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName       String
+  clientPhone      String
+  clientEmail      String?
+  date             String
+  startTime        String
+  endTime          String
+  durationMinutes  Int
+  priceUsd         Float
+  bcvRateAtBooking Float
+  priceBs          Float
+  status           AppointmentStatus @default(CONFIRMED)
+  paymentStatus    PaymentStatus     @default(UNPAID)
+  paymentMethod    String?
+  paymentReference String?
+  paymentAmount    Float?
+  paymentCurrency  String?
+  paymentProofUrl  String?
+  paidAt           DateTime?
+  isCourtesy       Boolean           @default(false)
+  courtesyNote     String?
+  courtesyDiscount Float             @default(0)
+  isWalkIn         Boolean           @default(false)
+  notes            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([barberId, date])
+  @@index([clientPhone])
+  @@index([clientEmail])
+}
+
+model MembershipPlan {
+  id           String             @id @default(cuid())
+  name         String
+  description  String             @default("")
+  priceUsd     Float
+  durationDays Int                @default(30)
+  cutsIncluded Int?
+  benefits     String             @default("")
+  isFeatured   Boolean            @default(false)
+  isActive     Boolean            @default(true)
+  sortOrder    Int                @default(0)
+  memberships  ClientMembership[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model ClientMembership {
+  id               String           @id @default(cuid())
+  planId           String
+  plan             MembershipPlan   @relation(fields: [planId], references: [id])
+  clientId         String?
+  client           User?            @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  clientName       String
+  clientPhone      String
+  clientEmail      String?
+  status           MembershipStatus @default(PENDING)
+  cutsUsed         Int              @default(0)
+  cutsTotal        Int?
+  priceUsd         Float
+  bcvRateAtSignup  Float
+  priceBs          Float
+  paymentMethod    String?
+  paymentReference String?
+  paymentProofUrl  String?
+  startsAt         DateTime?
+  expiresAt        DateTime?
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([clientId])
+  @@index([status])
+}
+
+model PaymentMethod {
+  id                String   @id @default(cuid())
+  name              String
+  details           String   @default("")
+  qrUrl             String?
+  currency          String   @default("BS")
+  requiresReference Boolean  @default(true)
+  isActive          Boolean  @default(true)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}

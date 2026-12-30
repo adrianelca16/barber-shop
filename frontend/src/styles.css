@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-obsidian text-zinc-100 font-sans min-h-screen overflow-x-hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0a0c;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272f;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d4af37;
+  }
+}
+
+.card-dark {
+  @apply bg-charcoal border border-zinc-800/90 rounded-2xl shadow-xl shadow-black/40 transition-all duration-300;
+}
+
+.card-hover {
+  @apply hover:-translate-y-1 hover:border-gold/50 hover:shadow-2xl hover:shadow-gold/10;
+}
+
+.btn-gold {
+  @apply bg-gold hover:bg-gold-light text-obsidian font-semibold rounded-xl px-5 py-2.5 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.97];
+}
+
+.btn-outline {
+  @apply border border-zinc-700 hover:border-gold/70 text-zinc-200 hover:text-gold-light rounded-xl px-4 py-2.5 transition-all duration-200 bg-surface/60 active:scale-[0.98];
+}
+
+.input-dark {
+  @apply w-full bg-obsidian border border-zinc-800 focus:border-gold focus:ring-1 focus:ring-gold/40 rounded-xl px-3.5 py-2.5 text-zinc-100 placeholder-zinc-500 outline-none transition;
+}
+
+/* Scroll Reveal Animations */
+.reveal-base {
+  opacity: 0;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-up {
+  transform: translateY(28px);
+}
+
+.reveal-left {
+  transform: translateX(-28px);
+}
+
+.reveal-right {
+  transform: translateX(28px);
+}
+
+.reveal-scale {
+  transform: scale(0.95);
+}
+
+.reveal-visible {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* Step & Modal Transitions */
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-step-in {
+  animation: stepIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Toast Notifications */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toastBar {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.animate-toast-bar {
+  animation-name: toastBar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Premium Hero & Visual Effects */
+@keyframes goldShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-gold-shimmer {
+  background: linear-gradient(110deg, #a68621 0%, #f5dc82 35%, #d4af37 55%, #fff0b3 75%, #a68621 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmer 5.5s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.03);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 9s ease-in-out 2s infinite;
+}
+
+.btn-gold-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+}
+
+.btn-gold-shine:hover::after {
+  left: 140%;
+}
+
+.bg-barber-grid {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+/* Mouse-following Golden Spotlight */
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --spotlight-opacity: 0;
+}
+
+.spotlight-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--spotlight-opacity);
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    360px circle at var(--mouse-x) var(--mouse-y),
+    rgba(212, 175, 55, 0.16),
+    transparent 65%
+  );
+}
+
+.spotlight-surface > :not(.absolute) {
+  position: relative;
+  z-index: 2;
+}
+
+.spotlight-hero::before {
+  background: radial-gradient(
+    520px circle at var(--mouse-x) var(--mouse-y),
+    rgba(212, 175, 55, 0.14),
+    transparent 68%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-base {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-step-in,
+  .animate-toast-in,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .text-gold-shimmer {
+    animation: none !important;
+  }
+}
